@@ -1,0 +1,4 @@
+- Total country emissions rose 70% from 1990 to 2025.
+- The top 3 emitters (China, United States, India) produced 55% of the 2025 total.
+- India emitted 2.2 t per person, against an average of 4.6 t.
+- Among large emitters, Vietnam grew fastest over ten years (72%).

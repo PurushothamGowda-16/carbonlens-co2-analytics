@@ -1,0 +1,6 @@
+Total CO2 = SUM(emissions[co2])
+CO2 per Capita = DIVIDE([Total CO2] * 1000000, SUM(emissions[population]))
+World Share % = DIVIDE([Total CO2], CALCULATE([Total CO2], REMOVEFILTERS(emissions[country], emissions[iso_code])))
+Coal = SUM(emissions[coal_co2])
+Oil = SUM(emissions[oil_co2])
+Gas = SUM(emissions[gas_co2])

@@ -1,0 +1,44 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Global CO₂ Emissions Dashboard</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--bg:#eef2f3;--card:#fff;--ink:#17262e;--mute:#566b75;--accent:#0f766e;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1b21;--card:#172730;--ink:#e6eef1;--mute:#9bb0ba;--accent:#3cbfae;color-scheme:dark}}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+main{max-width:1100px;margin:auto;padding:24px 16px}h1{margin:0}h2{font-size:1rem;margin:0 0 8px}p{color:var(--mute);margin:4px 0}
+select{font:inherit;padding:6px;margin:12px 8px 0 0;background:var(--card);color:var(--ink);border:1px solid var(--mute);border-radius:4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(440px,100%),1fr));gap:12px;margin-top:12px}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.box{background:var(--card);border-radius:6px;padding:14px;min-width:0}.box b{font-size:1.8rem;color:var(--accent)}
+.plot{position:relative;height:280px}
+</style></head><body><main>
+<h1>Global CO₂ Emissions Dashboard</h1><p>Country-level fossil and industry emissions. Source: Our World in Data (CC BY 4.0).</p>
+<label>Country <select id="country"></select></label><label>Year <select id="year"></select></label>
+<div class="grid kpis"><div class="box">Emissions (Mt)<br><b id="k1"></b></div><div class="box">Tonnes per person<br><b id="k2"></b></div><div class="box">Share of world total<br><b id="k3"></b></div></div>
+<div class="grid">
+<div class="box"><h2 id="t1"></h2><div class="plot"><canvas id="trend"></canvas></div></div>
+<div class="box"><h2 id="t2"></h2><div class="plot"><canvas id="fuel"></canvas></div></div>
+<div class="box"><h2 id="t3"></h2><div class="plot"><canvas id="top"></canvas></div></div>
+<div class="box"><h2>Key findings (latest year)</h2><ul id="ins"></ul></div>
+</div></main><script>
+const D=__DATA__,$=id=>document.getElementById(id),charts={};
+const names=Object.keys(D.c).sort(),Y=D.years;
+$('country').append(...names.map(n=>new Option(n)));$('year').append(...[...Y].reverse().map(y=>new Option(y)));
+$('country').value='India';D.insights.forEach(i=>{const l=document.createElement('li');l.textContent=i;$('ins').append(l)});
+const css=v=>getComputedStyle(document.body).getPropertyValue(v).trim();
+function draw(id,type,labels,data,extra={}){
+ charts[id]?.destroy();Chart.defaults.color=css('--mute');
+ charts[id]=new Chart($(id),{type,data:{labels,datasets:[{data,backgroundColor:type=='doughnut'?['#64748b','#d97706','#0ea5a4']:css('--accent'),borderColor:css('--accent'),borderWidth:type=='line'?2:0,pointRadius:0}]},
+ options:{maintainAspectRatio:false,plugins:{legend:{display:type=='doughnut'}},...extra}});
+}
+function render(){
+ const n=$('country').value,y=+$('year').value,r=D.c[n][y],world=names.reduce((s,c)=>s+(D.c[c][y]?.[0]||0),0);
+ $('k1').textContent=r?r[0].toLocaleString():'No data';$('k2').textContent=r?r[1].toFixed(2):'No data';$('k3').textContent=r?(100*r[0]/world).toFixed(2)+'%':'No data';
+ $('t1').textContent=n+': emissions over time (Mt)';$('t2').textContent=n+': coal, oil and gas, '+y+' (Mt)';$('t3').textContent='Top 10 emitters, '+y+' (Mt)';
+ draw('trend','line',Y,Y.map(v=>D.c[n][v]?.[0]??null));
+ draw('fuel','doughnut',['Coal','Oil','Gas'],r?r.slice(2):[]);
+ const t=names.filter(c=>D.c[c][y]).sort((a,b)=>D.c[b][y][0]-D.c[a][y][0]).slice(0,10);
+ draw('top','bar',t,t.map(c=>D.c[c][y][0]),{indexAxis:'y'});
+}
+$('country').onchange=$('year').onchange=render;matchMedia('(prefers-color-scheme:dark)').onchange=render;render();
+</script></body></html>
